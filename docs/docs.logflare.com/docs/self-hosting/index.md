@@ -27,7 +27,7 @@ All browser authentication will be disabled when in single-tenant mode.
 | `LOGFLARE_API_KEY`                             | string, defaults to `nil`                                               | **Deprecated**. Use `LOGFLARE_PUBLIC_ACCESS_TOKEN` instead. Alias for `LOGFLARE_PUBLIC_ACCESS_TOKEN`.                                                                                                                                                                |
 | `LOGFLARE_PUBLIC_ACCESS_TOKEN`                 | string, defaults to `nil`                                               | If set, creates a public access token for the provisioned user, for ingestion or querying usage. Single-tenant mode only.                                                                                                                                            |
 | `LOGFLARE_PRIVATE_ACCESS_TOKEN`                | string, defaults to `nil`                                               | If set, creates a private access token for the provisioned user, for management API usage. Single-tenant mode only.                                                                                                                                                  |
-| `LOGFLARE_SUPABASE_MODE`                       | Boolean, defaults to `false`                                            | A special mode for Logflare, where Supabase-specific resources will be seeded. Intended for Suapbase self-hosted usage.                                                                                                                                              |
+| `LOGFLARE_SUPABASE_MODE`                       | Boolean, defaults to `false`                                            | A special mode for Logflare, where Supabase-specific resources will be seeded. Intended for Supabase self-hosted usage.                                                                                                                                              |
 | `PHX_HTTP_IP`                                  | String, defaults to `nil`                                               | Allows configuration of the HTTP server IP to bind to. Specifying an IPv6 like `::` will enable IPv6.                                                                                                                                                                |
 | `PHX_HTTP_PORT`                                | Integer, defaults to `4000`                                             | Allows configuration of the HTTP server port.                                                                                                                                                                                                                        |
 | `DB_DATABASE`                                  | String, defaults to `nil`                                               | Database name for Logflare's internal PostgreSQL database connection.                                                                                                                                                                                                |
@@ -54,7 +54,7 @@ All browser authentication will be disabled when in single-tenant mode.
 | `LOGFLARE_HEALTH_MAX_MEMORY_UTILIZATION_RATIO` | Float, defaults to `0.80`                                               | Sets the maximum allowable memory utilization ratio for health checks. If exceeded, the health check will fail.                                                                                                                                                      |
 | `LOGFLARE_HTTP_CONNECTION_POOLS`               | String, defaults to `nil`, optionally used for performance tuning.      | Controls which HTTP connection pools are created for backend adaptors. Accepts comma-separated list of providers: `all`, `datadog`. Use `all` for all pools, `datadog` for DataDog only, or omit to use default behavior.                                            |
 
-Additional environment variable configurations for the OpenTelemetry libraries used can be found [here](https://hexdocs.pm/opentelemetry_exporter/readme.html).perf/bq-pipeline-sharding
+Additional environment variable configurations for the OpenTelemetry libraries used can be found [here](https://hexdocs.pm/opentelemetry_exporter/readme.html).
 
 #### Health Checks
 
@@ -103,7 +103,7 @@ The `LOGFLARE_METADATA_CLUSTER` environment variable is also set in the Erlang n
 | `GOOGLE_DATASET_ID_APPEND`          | string, defaults to `_prod` | This allows customization of the dataset created in BigQuery.                                                                                                                                                   |
 | `GOOGLE_DATASET_LOCATION`           | string, defaults to `US`    | Allows customization of region, where dataset is created in BigQuery. Defaults to the "US" multi-region. See [BigQuery docs](https://docs.cloud.google.com/bigquery/docs/locations) for a full list of options. |
 | `GOOGLE_PROJECT_VIEWER`             | string, optional            | Email of a Google user account to grant Viewer role on the GCP project.                                                                                                                                         |
-| `LOGFLARE_BIGQUERY_MANAGED_SA_POOL` | Integer, defaults to `0`    | Sets the number of managed service accounts to create for BigQuery API operations. When set to 0, managed service accounts are disabled, and all queries will run throguh the main service account.             |
+| `LOGFLARE_BIGQUERY_MANAGED_SA_POOL` | Integer, defaults to `0`    | Sets the number of managed service accounts to create for BigQuery API operations. When set to 0, managed service accounts are disabled, and all queries will run through the main service account.             |
 
 #### Managed Service Accounts
 
@@ -159,7 +159,7 @@ Encryption keys must be Base64 encoded.
 
 Cipher used is AES with a 256-bit key in GCM mode.
 
-If `LOGFLARE_DB_ENCRYPTION_KEY` environement variable is not provided, a default hardcoded encryption key will be used.
+If `LOGFLARE_DB_ENCRYPTION_KEY` environment variable is not provided, a default hardcoded encryption key will be used.
 
 ### Rolling Encryption Keys
 
@@ -220,18 +220,18 @@ Using docker compose is the **recommended method** for self-hosting.
 ```yaml
 services:
   db:
-    image: postgres:13.4-alpine
+    image: postgres:15
     environment:
       POSTGRES_PASSWORD: postgres
       POSTGRES_USER: postgres
-      POSTGRES_DATABASE: logflare_docker
+      POSTGRES_DB: logflare_docker
     ports:
       - "5432:5432"
     volumes:
-      - ./priv/wal.sql:/docker-entrypoint-initdb.d/wal.sql
+      - ./priv/setup.sql:/docker-entrypoint-initdb.d/setup.sql
       - pg-data:/var/lib/postgresql/data
   logflare:
-    image: supabase/logflare:1.0.1
+    image: supabase/logflare:latest
     ports:
       - "4000:4000"
     hostname: 127.0.0.1
@@ -243,7 +243,7 @@ services:
       - DB_USERNAME=postgres
       - DB_SSL=true # Optional: enable SSL for internal database
       - LOGFLARE_SINGLE_TENANT=true
-      - LOGFLARE_API_KEY=my-cool-api-key
+      - LOGFLARE_PUBLIC_ACCESS_TOKEN=my-cool-access-token
 
       # Required for BigQuery backend
       - GOOGLE_DATASET_ID_APPEND=_your_env
@@ -293,7 +293,7 @@ The directory structure should be as follows:
 
 ### Using an `.env` file
 
-You can optionally use a `.env` file to manage your environemnts. You can base the file contents on this [reference file](https://github.com/Logflare/logflare/blob/master/.docker.env)
+You can optionally use a `.env` file to manage your environments. You can base the file contents on this [reference file](https://github.com/Logflare/logflare/blob/main/.single_tenant_bq.env)
 
 :::note
 You cannot have comments in the env file as we load it at startup via `xargs`.
